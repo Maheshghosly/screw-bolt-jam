@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1">
+  <meta name="application-name" content="Screw &amp; Bolt Jam: Pin Puzzle">
+  <title>Screw &amp; Bolt Jam: Pin Puzzle</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+  <script src="poki_sdk_bridge.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="brand-btn" id="btnLevels" type="button" title="Open Campaign Map" aria-label="Open Campaign Map">
+        <span class="brand-ico" aria-hidden="true">
+          <img src="assets/icon.png" alt="Screw &amp; Bolt Jam Icon" width="36" height="36">
+        </span>
+        <div class="brand-txt">
+          <div class="title-row">
+            <strong>Screw &amp; Bolt Jam</strong>
+            <span class="diff-badge" id="diffBadge" hidden>HARD</span>
+          </div>
+          <small id="lvlBadge">Level 1 · First Bolts ▾</small>
+        </div>
+      </button>
+
+      <div class="top-stats">
+        <div class="pill-stat streak-pill" id="hudStreak" hidden title="Win Streak">
+          <span>🔥</span>
+          <span id="streakNum">0</span>
+        </div>
+        <div class="pill-stat coin-hud" title="Workshop Coins">
+          <span class="coin-ico sm"></span>
+          <span id="hudCoins">0</span>
+        </div>
+        <div class="pill-stat" title="Toolboxes Cleared">
+          <span class="dot-ico"></span>
+          <span id="boxProg">0 / 2</span>
+        </div>
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Toggle Sound" title="Sound">
+          <svg id="icoSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path>
+          </svg>
+          <svg id="icoSoundOff" hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M22 9l-6 6M16 9l6 6"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnPause" type="button" aria-label="Pause" title="Pause">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1.4"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1.4"></rect>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="cv" aria-label="Screw Puzzle Board"></canvas>
+      <button class="streak-nudge" id="streakNudge" type="button" hidden></button>
+      <div class="hint-banner" id="hintBanner" hidden>Tap unblocked bolts to match the colored toolboxes above!</div>
+    </main>
+
+    <footer class="dock">
+      <button class="tool-btn" id="btnUndo" type="button" disabled>
+        <span class="badge-ad" id="badgeUndo">50🪙</span>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5"></path>
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+        </svg>
+        <span>Undo</span>
+      </button>
+
+      <button class="tool-btn" id="btnAddHole" type="button">
+        <span class="badge-ad" id="badgeHole">100🪙</span>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8"></circle>
+          <path d="M12 8.5v7M8.5 12h7"></path>
+        </svg>
+        <span>+1 Hole</span>
+      </button>
+
+      <button class="tool-btn" id="btnClearDock" type="button">
+        <span class="badge-ad" id="badgeMagnet">100🪙</span>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 14l4-4 4 4 8-8"></path>
+          <path d="M4 20h16"></path>
+        </svg>
+        <span>Magnet</span>
+      </button>
+
+      <button class="tool-btn" id="btnSmash" type="button">
+        <span class="badge-ad" id="badgeSmash">100🪙</span>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M14.5 4.5l5 5-4 4-5-5 4-4z"></path>
+          <path d="M11 11L4.5 17.5a1.8 1.8 0 0 0 2.5 2.5L13.5 13.5"></path>
+        </svg>
+        <span>Break</span>
+      </button>
+
+      <button class="tool-btn secondary" id="btnRestart" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span>Retry</span>
+      </button>
+    </footer>
+
+    <!-- Pause Modal -->
+    <div class="overlay" id="ovPause" hidden>
+      <div class="modal">
+        <h2>Game Paused</h2>
+        <p class="sub" id="pauseSub">Unscrew matching bolts into the top toolboxes. Crack iced bolts, free key locks &amp; don't fill all buffer holes!</p>
+        <button class="btn-primary" id="btnResume" type="button">Resume</button>
+        <button class="btn-secondary" id="btnToggleBgm" type="button">Background Music: ON</button>
+        <button class="btn-secondary" id="btnOpenMapFromPause" type="button">Campaign Map</button>
+        <button class="btn-secondary" id="btnPauseRetry" type="button">Restart Level</button>
+        <button class="btn-secondary danger-outline" id="btnResetAll" type="button">Reset Progress (Lv 1)</button>
+      </div>
+    </div>
+
+    <!-- Reset Progress Confirmation Modal -->
+    <div class="overlay" id="ovResetConfirm" hidden>
+      <div class="modal">
+        <h2>Reset All Progress?</h2>
+        <p class="sub">Are you sure you want to reset? All unlocked levels &amp; win streak will be lost and you will start from Level 1. Your Coins will NOT be lost!</p>
+        <button class="btn-danger" id="btnConfirmReset" type="button">Yes, Reset to Level 1</button>
+        <button class="btn-secondary" id="btnCancelReset" type="button">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Endless Campaign Map Modal -->
+    <div class="overlay" id="ovLevels" hidden>
+      <div class="modal levels-modal">
+        <div class="lvl-head">
+          <div>
+            <h2>Endless Campaign</h2>
+            <p class="sub" id="mapProgTxt">Unlocked: 1 · Ready: 500+ Levels</p>
+          </div>
+          <button class="icon-btn" id="btnCloseLevels" type="button" aria-label="Close Level Map">✕</button>
+        </div>
+        <div class="chap-nav">
+          <button class="chap-arrow" id="btnChapPrev" type="button" aria-label="Previous Chapters">◀</button>
+          <div class="chap-tabs" id="chapTabs"></div>
+          <button class="chap-arrow" id="btnChapNext" type="button" aria-label="Next Chapters">▶</button>
+        </div>
+        <div class="chap-desc" id="chapDesc">Timber Workshop — Foundations</div>
+        <div class="lvl-grid" id="lvlGrid"></div>
+      </div>
+    </div>
+
+    <!-- Celebratory Level Complete Overlay -->
+    <div class="overlay win-overlay" id="ovWin" hidden>
+      <canvas class="win-confetti" id="cvConfetti" aria-hidden="true"></canvas>
+      <div class="win-stage">
+        <div class="win-top-bar">
+          <div class="win-lvl-pill" id="winLvlPill">Level 1</div>
+          <div class="coin-pill" title="Workshop Coins">
+            <span class="coin-ico"></span>
+            <span id="winCoinsTxt">0</span>
+          </div>
+        </div>
+
+        <div class="win-hero">
+          <div class="sunburst" aria-hidden="true"></div>
+          <div class="win-banner-txt">
+            <span class="line1">LEVEL</span>
+            <span class="line2" id="winTitle">COMPLETE!</span>
+          </div>
+          <p class="win-sub-line" id="winSub">Every bolt sorted cleanly.</p>
+        </div>
+
+        <div class="win-rewards-row">
+          <div class="rew-chip">
+            <div class="rew-ico vault-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fde047" stroke-width="2.2">
+                <circle cx="12" cy="12" r="8"></circle>
+                <path d="M9 12h6M12 9v6"></path>
+              </svg>
+            </div>
+            <span class="rew-pill" id="winEarnPill">+15</span>
+            <small>Coins</small>
+          </div>
+
+          <div class="feat-card">
+            <div class="feat-top">
+              <span class="feat-tag" id="featTag">NEXT UNLOCK</span>
+              <span class="feat-name" id="featName">Iron Gauntlet</span>
+            </div>
+            <div class="feat-bar-row">
+              <div class="feat-track">
+                <div class="feat-fill" id="featFill" style="width: 20%;"></div>
+                <span class="feat-frac" id="featFrac">1 / 5</span>
+              </div>
+              <div class="feat-badge" id="featIco" aria-hidden="true">⚙</div>
+            </div>
+          </div>
+
+          <div class="rew-chip">
+            <div class="rew-ico bolt-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#38bdf8" stroke-width="2.2">
+                <circle cx="12" cy="12" r="7.5"></circle>
+                <path d="M8.5 12h7M12 8.5v7"></path>
+              </svg>
+            </div>
+            <span class="rew-pill blue" id="winBoltsPill">6</span>
+            <small>Bolts</small>
+          </div>
+        </div>
+
+        <div class="win-actions">
+          <button class="btn-next-glossy" id="btnNextLvl" type="button">NEXT LEVEL</button>
+          <button class="btn-map-subtle" id="btnWinMap" type="button">Campaign Map</button>
+        </div>
+
+        <div class="mile-strip" id="winMileStrip"></div>
+      </div>
+    </div>
+
+    <!-- Buffer Full / Revive Modal -->
+    <div class="overlay" id="ovFail" hidden>
+      <div class="modal">
+        <h2>Dock Full!</h2>
+        <p class="sub">All buffer holes are occupied. Clear 3 holes to keep going or retry the level.</p>
+        <button class="btn-primary gold" id="btnRevive" type="button">
+          <span class="ad-pill">AD</span> Clear 3 Holes &amp; Continue
+        </button>
+        <button class="btn-secondary" id="btnFailRetry" type="button">Restart Level</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
